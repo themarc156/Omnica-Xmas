@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -662,7 +663,7 @@
       .key-note { font-size: 0.72rem; }
       .footer-hint { display: none; }
     }
-  
+
     /* Long-Press und Handy-Leistung */
   * {
     -webkit-touch-callout: none;               /* kein Long-Press-Menü (iPhone) */
@@ -719,6 +720,7 @@
         <label for="style-select">Begleit-Stil</label>
         <select id="style-select">
           <option value="synth80s">80s Synth-Pop</option>
+          <option value="xmas60s">60s Xmas Pop</option>
           <option value="poprock">Pop / Rock</option>
           <option value="eurodance">Eurodance 90s</option>
           <option value="motown">Motown Soul</option>
@@ -728,8 +730,6 @@
           <option value="reggae">Dub Reggae</option>
           <option value="acoustic">Akustik-Ballade</option>
           <option value="bossa">Bossa Lounge</option>
-          <option value="country">Country Xmas</option>
-          <option value="apresski">Après-Ski Schlager</option>
           <option value="chiptune">8-Bit Chiptune</option>
         </select>
       </div>
@@ -816,7 +816,6 @@
 
 <script>
   window.addEventListener("dragstart", (e) => e.preventDefault());
-  // Kein Kontextmenü bei Long-Press (Android) oder Rechtsklick
   window.addEventListener("contextmenu", (e) => e.preventDefault());
 
   // --- Sichtbarer, scharfer Schneefall ---
@@ -855,7 +854,6 @@
 
     let lastFrame = 0;
     function draw(t = 0) {
-      // Nur ca. 30 Bilder/Sekunde, spart Rechenleistung für den Ton
       if (t && t - lastFrame < 32) { requestAnimationFrame(draw); return; }
       lastFrame = t;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -894,17 +892,21 @@
   const NOTE_NAMES_FLAT  = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
   const FLAT_KEY_ROOTS = new Set([1, 3, 5, 8, 10]);
   const STORAGE_KEY = "omnica_last_christmas_styles_v3";
-  const ORIGINAL_TEMPO = 108;
   let BASE_KEY_ROOT = 2; // D-Dur
   const MELODY_SCALE_OFFSETS = [-5, -3, -1, 0, 2, 4, 5, 7, 9, 11, 12, 14];
   const KEYBOARD_SHORTCUTS = ["A", "S", "D", "F", "G", "H", "J", "K", "L", "U", "I", "O"];
-  const MAX_MELODY_VOICES = window.innerWidth <= 600 ? 12 : 16; // Handy: weniger Töne gleichzeitig
+  const MAX_MELODY_VOICES = window.innerWidth <= 600 ? 12 : 16;
 
   const STYLE_CONFIG = {
     synth80s:  {
       label: "80s Synth-Pop · Juno-Chorus & Punktiertes Echo",
       tempo: 108, melodySound: "synth_lead", arpVol: 0.52, padVol: 0.45, swing: 0, filter: 80,
       fx: { chorus: 0.72, delay: 0.65, delayMult: 0.75, feedback: 0.38, delayTone: 2400, reverb: 0.55, reverbBeats: 1.5 }
+    },
+    xmas60s: {
+      label: "60s Xmas Pop · Sleigh-Bells, Shuffle & Piano-Drive",
+      tempo: 150, melodySound: "strings", arpVol: 0.56, padVol: 0.42, swing: 0, shuffle8: 26, filter: 86,
+      fx: { chorus: 0.52, delay: 0.34, delayMult: 0.50, feedback: 0.22, delayTone: 2500, reverb: 0.62, reverbBeats: 1.5 }
     },
     poprock: {
       label: "Pop / Rock · Gitarre & 8tel-Pop-Delay",
@@ -936,11 +938,6 @@
       tempo: 92, melodySound: "epiano", arpVol: 0.56, padVol: 0.52, swing: 12, filter: 74,
       fx: { chorus: 0.25, delay: 0.48, delayMult: 0.375, feedback: 0.28, delayTone: 1900, reverb: 0.62, reverbBeats: 1.75 }
     },
-    country: {
-      label: "Country Xmas · Train-Beat & Country-Slapback",
-      tempo: 114, melodySound: "nylon_ks", arpVol: 0.50, padVol: 0.30, swing: 10, filter: 82,
-      fx: { chorus: 0.18, delay: 0.58, delayMult: 0.25, feedback: 0.16, delayTone: 2100, reverb: 0.38, reverbBeats: 1.0 }
-    },
     eurodance: {
       label: "Eurodance 90s · Offbeat-Bass & Rave-Stabs",
       tempo: 138, melodySound: "synth_lead", arpVol: 0.60, padVol: 0.44, swing: 0, filter: 90,
@@ -956,11 +953,6 @@
       tempo: 122, melodySound: "nylon_ks", arpVol: 0.52, padVol: 0.38, swing: 8, filter: 76,
       fx: { chorus: 0.22, delay: 0.32, delayMult: 0.375, feedback: 0.20, delayTone: 2000, reverb: 0.48, reverbBeats: 1.25 }
     },
-    apresski: {
-      label: "Après-Ski Schlager · Stampf-Beat & Umpa-Bass",
-      tempo: 132, melodySound: "strings", arpVol: 0.56, padVol: 0.50, swing: 0, filter: 88,
-      fx: { chorus: 0.58, delay: 0.52, delayMult: 0.50, feedback: 0.32, delayTone: 2600, reverb: 0.64, reverbBeats: 1.5 }
-    },
     chiptune: {
       label: "8-Bit Chiptune · Gameboy Xmas",
       tempo: 142, melodySound: "chiptune", arpVol: 0.50, padVol: 0.18, swing: 0, filter: 96,
@@ -970,6 +962,7 @@
 
   const ARP_PATTERNS = {
     synth80s:  [0, 2, 1, 3, 0, 2, 1, 3],
+    xmas60s:   [0, 1, 2, 1],
     poprock:   [0, 2, 1, 3, 0, 3, 2, 1],
     motown:    [0, 2, 3, 2, 1, 2, 3, 2],
     polka:     [0, 2, 1, 2, 0, 2, 1, 2],
@@ -979,58 +972,28 @@
     reggae:    [0, 1, 2, 3],
     acoustic:  [0, 1, 2, 3, 2, 1, 2, 3],
     bossa:     [0, 1, 2, 3, 1, 2, 3, 1],
-    country:   [0, 2, 1, 3, 0, 2, 1, 3],
-    apresski:  [0, 2, 1, 3, 0, 2, 3, 1],
     chiptune:  [0, 1, 2, 3, 2, 1, 0, 2, 0, 1, 2, 3, 2, 1, 3, 2]
   };
 
   const CHORDS = [
-    { nameOffset: 0, suffix: "",  bassPcOffset: 0, arpIntervals: [0, 4, 7, 12],  melodyHints: [2, 0, -5, 4] },     // D
-    { nameOffset: 9, suffix: "m", bassPcOffset: 9, arpIntervals: [-3, 0, 4, 9],  melodyHints: [-3, 2, 4, 0, -1] }, // Bm
-    { nameOffset: 2, suffix: "m", bassPcOffset: 2, arpIntervals: [2, 5, 9, 14],  melodyHints: [4, 2, -3, 5] },     // Em
-    { nameOffset: 7, suffix: "",  bassPcOffset: 7, arpIntervals: [-5, -1, 2, 7], melodyHints: [0, -1, -5] }      // A
+    { nameOffset: 0, suffix: "",  bassPcOffset: 0, arpIntervals: [0, 4, 7, 12],  melodyHints: [2, 0, -5, 4] },
+    { nameOffset: 9, suffix: "m", bassPcOffset: 9, arpIntervals: [-3, 0, 4, 9],  melodyHints: [-3, 2, 4, 0, -1] },
+    { nameOffset: 2, suffix: "m", bassPcOffset: 2, arpIntervals: [2, 5, 9, 14],  melodyHints: [4, 2, -3, 5] },
+    { nameOffset: 7, suffix: "",  bassPcOffset: 7, arpIntervals: [-5, -1, 2, 7], melodyHints: [0, -1, -5] }
   ];
 
   const INTRO_BLOCKS = [
-    { section: "Intro", chordIdx: 0, bars: 2, vocal: false, melOffsets: [2, 2, 0, -5, 2, 2, 4, 0] },
-    { section: "Intro", chordIdx: 1, bars: 2, vocal: false, melOffsets: [-3, -3, 2, 2, 4, 0, 0, -1, -3] },
-    { section: "Intro", chordIdx: 2, bars: 2, vocal: false, melOffsets: [4, 2, -3, 4, 5, 4, 2] },
-    { section: "Intro", chordIdx: 3, bars: 2, vocal: false, melOffsets: [0, -1, 0, -1, 0, -1, -5] }
+    { section: "Intro", chordIdx: 0, bars: 2, vocal: false },
+    { section: "Intro", chordIdx: 1, bars: 2, vocal: false },
+    { section: "Intro", chordIdx: 2, bars: 2, vocal: false },
+    { section: "Intro", chordIdx: 3, bars: 2, vocal: false }
   ];
 
   const LOOP_BLOCKS = [
-    { section: "Refrain",   chordIdx: 0, bars: 2, vocal: true,     melOffsets: [2, 2, 0, -5, 2, 2, 4, 0] },
-    { section: "Refrain",   chordIdx: 1, bars: 2, vocal: true,            melOffsets: [-3, -3, 2, 2, 4, 0, 0, -1, 0, -1, -3] },
-    { section: "Refrain",   chordIdx: 2, bars: 2, vocal: true,             melOffsets: [4, 2, -3, 4, 5, 4, 2] },
-    { section: "Refrain",   chordIdx: 3, bars: 2, vocal: true,         melOffsets: [0, -1, 0, -1, -1, 0, -1, -5] },
-    { section: "Refrain",   chordIdx: 0, bars: 2, vocal: true,     melOffsets: [2, 2, 0, -5, 2, 2, 4, 0] },
-    { section: "Refrain",   chordIdx: 1, bars: 2, vocal: true,            melOffsets: [-3, -3, 2, 2, 4, 0, 0, -1, 0, -1, -3] },
-    { section: "Refrain",   chordIdx: 2, bars: 2, vocal: true,             melOffsets: [4, 2, -3, 4, 5, 4, 2] },
-    { section: "Refrain",   chordIdx: 3, bars: 2, vocal: true,                          melOffsets: [0, -1, 0, -1, -1, 0, -1, -5] },
-    { section: "Break",     chordIdx: 0, bars: 2, vocal: false,           melOffsets: [2, 2, 0, -5, 2, 2, 4, 0] },
-    { section: "Break",     chordIdx: 1, bars: 2, vocal: false,           melOffsets: [-3, -3, 2, 2, 4, 0] },
-    { section: "Break",     chordIdx: 2, bars: 2, vocal: false,                   melOffsets: [4, 2, -3, 4, 5, 4, 2] },
-    { section: "Break",     chordIdx: 3, bars: 2, vocal: false,                   melOffsets: [0, -1, 0, -1, -5] },
-    { section: "Strophe 1", chordIdx: 0, bars: 2, vocal: true, melOffsets: [4, 2, 0, 2, 4, 0] },
-    { section: "Strophe 1", chordIdx: 1, bars: 2, vocal: true,         melOffsets: [-3, 0, 2, 4, 0, 4, 5, 4, 2, 0] },
-    { section: "Strophe 1", chordIdx: 2, bars: 2, vocal: true, melOffsets: [2, 4, 5, 4, 2, 0, -3, 2] },
-    { section: "Strophe 1", chordIdx: 3, bars: 2, vocal: true, melOffsets: [0, -1, 0, 2, 0, -1, -5] },
-    { section: "Strophe 1", chordIdx: 0, bars: 2, vocal: true, melOffsets: [4, 2, 0, 2, 4, 2, 0] },
-    { section: "Strophe 1", chordIdx: 1, bars: 2, vocal: true,            melOffsets: [-3, 0, 2, 4, 4, 2, 0, -3] },
-    { section: "Strophe 1", chordIdx: 2, bars: 2, vocal: true, melOffsets: [4, 5, 4, 2, 0, -3, 2] },
-    { section: "Strophe 1", chordIdx: 3, bars: 2, vocal: true,       melOffsets: [0, -1, 0, -1, -5] },
-    { section: "Refrain",   chordIdx: 0, bars: 2, vocal: true,     melOffsets: [2, 2, 0, -5, 2, 2, 4, 0] },
-    { section: "Refrain",   chordIdx: 1, bars: 2, vocal: true,            melOffsets: [-3, -3, 2, 2, 4, 0, 0, -1, 0, -1, -3] },
-    { section: "Refrain",   chordIdx: 2, bars: 2, vocal: true,             melOffsets: [4, 2, -3, 4, 5, 4, 2] },
-    { section: "Refrain",   chordIdx: 3, bars: 2, vocal: true,                  melOffsets: [0, -1, 0, -1, -1, 0, -1, -5] },
-    { section: "Strophe 2", chordIdx: 0, bars: 2, vocal: true,    melOffsets: [4, 2, 0, 2, 4, 0] },
-    { section: "Strophe 2", chordIdx: 1, bars: 2, vocal: true, melOffsets: [-3, 0, 2, 4, 0, 4, 5, 4, 2, 0] },
-    { section: "Strophe 2", chordIdx: 2, bars: 2, vocal: true,      melOffsets: [2, 4, 5, 4, 2, 0, -3, 2] },
-    { section: "Strophe 2", chordIdx: 3, bars: 2, vocal: true,  melOffsets: [0, -1, 0, 2, 0, -1, -5] },
-    { section: "Strophe 2", chordIdx: 0, bars: 2, vocal: true,    melOffsets: [4, 2, 0, 2, 4, 2, 0] },
-    { section: "Strophe 2", chordIdx: 1, bars: 2, vocal: true,                 melOffsets: [-3, 0, 2, 4, 4, 2, 0, -3] },
-    { section: "Strophe 2", chordIdx: 2, bars: 2, vocal: true,     melOffsets: [4, 5, 4, 2, 0, -3, 2] },
-    { section: "Strophe 2", chordIdx: 3, bars: 2, vocal: true,         melOffsets: [0, -1, 0, -1, -5] }
+    { section: "Refrain", chordIdx: 0, bars: 2, vocal: true },
+    { section: "Refrain", chordIdx: 1, bars: 2, vocal: true },
+    { section: "Refrain", chordIdx: 2, bars: 2, vocal: true },
+    { section: "Refrain", chordIdx: 3, bars: 2, vocal: true }
   ];
 
   let currentChordIdx = 0;
@@ -1060,6 +1023,7 @@
   // Web Audio Nodes
   let audioCtx = null;
   let mainCompressor = null;
+  let outputLimiter = null;
   let toneFilter = null;
   let leadBus = null;
   let backingBus = null;
@@ -1084,7 +1048,6 @@
   let lfoGain = null;
   let sharedNoiseBuffer = null;
   let distortionCurve = null;
-  let bassDriveCurve = null;
   let activePadVoices = [];
   let activeMelodyVoices = [];
   const ksBufferCache = new Map();
@@ -1120,12 +1083,17 @@
 
   function getBandScale() {
     const norm = parseInt(document.getElementById("band-vol").value, 10) / 100;
-    return Math.pow(norm, 1.35) * 1.25;
+    return Math.pow(norm, 1.35) * 1.15;
   }
 
   function getMelScale() {
     const norm = parseInt(document.getElementById("mel-vol").value, 10) / 100;
-    return Math.pow(norm, 1.35) * 1.55;
+    return Math.pow(norm, 1.35) * 1.45;
+  }
+
+  function fadeOutToZero(gainParam, endTime, tail = 0.015) {
+    gainParam.exponentialRampToValueAtTime(0.001, endTime);
+    gainParam.linearRampToValueAtTime(0, endTime + tail);
   }
 
   function buildImpulseResponse(styleCfg) {
@@ -1133,7 +1101,7 @@
     const tempo = parseInt(document.getElementById("tempo").value, 10);
     const beatSec = 60.0 / tempo;
     const preDelaySec = Math.min(0.055, beatSec * 0.125);
-    const tailSec = Math.max(0.45, Math.min(window.innerWidth <= 600 ? 1.2 : 2.2, /* Handy: kürzerer Hall */ beatSec * styleCfg.fx.reverbBeats));
+    const tailSec = Math.max(0.45, Math.min(window.innerWidth <= 600 ? 1.1 : 1.8, beatSec * styleCfg.fx.reverbBeats));
     const totalSec = preDelaySec + tailSec;
 
     const sr = audioCtx.sampleRate;
@@ -1146,7 +1114,7 @@
       for (let i = preDelaySamples; i < length; i++) {
         const progress = (i - preDelaySamples) / Math.max(1, length - preDelaySamples);
         const envelope = Math.pow(1 - progress, 2.8);
-        data[i] = (Math.random() * 2 - 1) * envelope * 0.65;
+        data[i] = (Math.random() * 2 - 1) * envelope * 0.6;
       }
     }
     return irBuffer;
@@ -1156,7 +1124,6 @@
     return document.getElementById("tempo").value + "_" + styleCfg.fx.reverbBeats;
   }
 
-  // Hall erst leise drehen, dann austauschen, dann wieder aufdrehen
   function updateTempoReverb() {
     if (!audioCtx || !reverbOut) return;
     const styleCfg = STYLE_CONFIG[document.getElementById("style-select").value] || STYLE_CONFIG.synth80s;
@@ -1165,14 +1132,15 @@
     reverbKey = key;
     reverbOut.gain.setTargetAtTime(0, audioCtx.currentTime, 0.015);
     setTimeout(() => {
+      if (!audioCtx || !reverbNode) return;
       reverbNode.buffer = buildImpulseResponse(styleCfg);
       reverbOut.gain.setTargetAtTime(1, audioCtx.currentTime, 0.05);
-    }, 100);
+    }, 130);
   }
 
   function scheduleReverbUpdate() {
     clearTimeout(reverbUpdateTimer);
-    reverbUpdateTimer = setTimeout(updateTempoReverb, 150);
+    reverbUpdateTimer = setTimeout(updateTempoReverb, 160);
   }
 
   function createDriveCurve(amount) {
@@ -1191,16 +1159,25 @@
       const now = audioCtx.currentTime;
 
       mainCompressor = audioCtx.createDynamicsCompressor();
-      mainCompressor.threshold.setValueAtTime(-12, now);
-      mainCompressor.knee.setValueAtTime(22, now);
-      mainCompressor.ratio.setValueAtTime(10, now);
-      mainCompressor.attack.setValueAtTime(0.003, now);
-      mainCompressor.release.setValueAtTime(0.08, now);
-      // Lautstärke-Reserve vor dem Ausgang
+      mainCompressor.threshold.setValueAtTime(-10, now);
+      mainCompressor.knee.setValueAtTime(18, now);
+      mainCompressor.ratio.setValueAtTime(4, now);
+      mainCompressor.attack.setValueAtTime(0.005, now);
+      mainCompressor.release.setValueAtTime(0.14, now);
+
       const master = audioCtx.createGain();
-      master.gain.value = 0.7; // mehr Reserve bei voller Band
+      master.gain.value = 0.72;
+
+      outputLimiter = audioCtx.createDynamicsCompressor();
+      outputLimiter.threshold.setValueAtTime(-1.5, now);
+      outputLimiter.knee.setValueAtTime(0, now);
+      outputLimiter.ratio.setValueAtTime(20, now);
+      outputLimiter.attack.setValueAtTime(0.001, now);
+      outputLimiter.release.setValueAtTime(0.05, now);
+
       mainCompressor.connect(master);
-      master.connect(audioCtx.destination);
+      master.connect(outputLimiter);
+      outputLimiter.connect(audioCtx.destination);
 
       const bandScale = getBandScale();
       const melScale = getMelScale();
@@ -1233,7 +1210,7 @@
       backingBus.connect(toneFilter);
 
       chorusWetGain = audioCtx.createGain();
-      chorusWetGain.gain.setValueAtTime(fxNorm * styleCfg.fx.chorus * 1.35, now);
+      chorusWetGain.gain.setValueAtTime(fxNorm * styleCfg.fx.chorus * 1.2, now);
       chorusWetGain.connect(mainCompressor);
 
       const chorusL = audioCtx.createDelay(0.1);
@@ -1280,7 +1257,7 @@
       delayFeedback.gain.setValueAtTime(styleCfg.fx.feedback, now);
 
       delaySendGain = audioCtx.createGain();
-      delaySendGain.gain.setValueAtTime(fxNorm * styleCfg.fx.delay * 1.15, now);
+      delaySendGain.gain.setValueAtTime(fxNorm * styleCfg.fx.delay * 1.1, now);
 
       arpDelaySendGain = audioCtx.createGain();
       arpDelaySendGain.gain.setValueAtTime(trackEnabled.arp ? fxNorm * styleCfg.fx.delay * 0.55 * bandNorm : 0, now);
@@ -1294,7 +1271,6 @@
       delayFeedback.connect(delayNode);
       delayFilter.connect(mainCompressor);
 
-      // Tempo-synchroner Stereo-Hall (Convolver)
       reverbNode = audioCtx.createConvolver();
       reverbNode.buffer = buildImpulseResponse(styleCfg);
 
@@ -1303,10 +1279,10 @@
       reverbFilter.frequency.setValueAtTime(styleCfg.fx.delayTone + 900, now);
 
       reverbSendGain = audioCtx.createGain();
-      reverbSendGain.gain.setValueAtTime(fxNorm * styleCfg.fx.reverb * 0.95, now);
+      reverbSendGain.gain.setValueAtTime(fxNorm * styleCfg.fx.reverb * 0.9, now);
 
       drumReverbSendGain = audioCtx.createGain();
-      drumReverbSendGain.gain.setValueAtTime(fxNorm * styleCfg.fx.reverb * 0.25, now);
+      drumReverbSendGain.gain.setValueAtTime(fxNorm * styleCfg.fx.reverb * 0.22, now);
 
       leadBus.connect(reverbSendGain);
       backingBus.connect(reverbSendGain);
@@ -1327,14 +1303,15 @@
       lfoNode.start();
 
       drumBus = audioCtx.createGain();
-      drumBus.gain.setValueAtTime(trackEnabled.drums ? 1.15 * bandScale : 0, now);
+      drumBus.gain.setValueAtTime(trackEnabled.drums ? 0.92 * bandScale : 0, now);
       fillBus = audioCtx.createGain();
-      fillBus.gain.setValueAtTime(1.15 * bandScale, now);
+      fillBus.gain.setValueAtTime(0.88 * bandScale, now);
+
       const drumSat = audioCtx.createWaveShaper();
       const satCurve = new Float32Array(256);
       for (let i = 0; i < 256; i++) {
         const x = (i * 2) / 256 - 1;
-        satCurve[i] = Math.tanh(x * 1.3);
+        satCurve[i] = Math.tanh(x * 1.05);
       }
       drumSat.curve = satCurve;
       drumBus.connect(drumSat);
@@ -1349,12 +1326,10 @@
       for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
 
       distortionCurve = createDriveCurve(24);
-      bassDriveCurve = createDriveCurve(12);
     }
     if (audioCtx.state !== "running") audioCtx.resume();
   }
 
-  // Friert die aktuelle Lautstärke ein, damit es beim Ausblenden nicht knackst
   function holdParam(param, now) {
     if (param.cancelAndHoldAtTime) {
       param.cancelAndHoldAtTime(now);
@@ -1365,13 +1340,23 @@
     }
   }
 
-  // Blendet einen Ton weich aus und stoppt ihn danach
-  function releaseVoice(voice, speed) {
-    const now = audioCtx.currentTime;
+  function releaseVoice(voice, speed, atTime = null) {
+    if (!voice || !audioCtx) return;
+    const now = atTime !== null ? atTime : audioCtx.currentTime;
+    const start = voice.triggerTime || 0;
+    if (start > now) {
+      voice.gainNode.gain.cancelScheduledValues(now);
+      voice.gainNode.gain.setValueAtTime(0, now);
+      voice.oscs.forEach((osc) => {
+        try { osc.stop(start + 0.002); } catch (e) {}
+      });
+      return;
+    }
     holdParam(voice.gainNode.gain, now);
     voice.gainNode.gain.setTargetAtTime(0, now, speed);
+    const stopAt = now + speed * 7;
     voice.oscs.forEach((osc) => {
-      try { osc.stop(now + speed * 7); } catch (e) {}
+      try { osc.stop(stopAt); } catch (e) {}
     });
   }
 
@@ -1394,7 +1379,7 @@
     if (ksBufferCache.has(key)) return ksBufferCache.get(key);
 
     const sr = audioCtx.sampleRate;
-    const len = Math.floor(sr * 2.0);
+    const len = Math.floor(sr * 1.4);
     const buf = audioCtx.createBuffer(1, len, sr);
     const out = buf.getChannelData(0);
     const period = Math.max(4, Math.round(sr / freq));
@@ -1405,22 +1390,27 @@
       const fund = Math.sin((2 * Math.PI * i) / period);
       out[i] = noise * (bright ? 0.72 : 0.56) + fund * (bright ? 0.28 : 0.44);
     }
-    for (let i = period; i < len; i++) {
-      const p1 = out[i - period];
-      const p2 = out[i - period - 1] !== undefined ? out[i - period - 1] : p1;
-      out[i] = ((p1 + p2) * 0.5) * damping;
+    if (period < len) out[period] = out[0] * damping;
+    for (let i = period + 1; i < len; i++) {
+      out[i] = ((out[i - period] + out[i - period - 1]) * 0.5) * damping;
     }
+
     let maxAmp = 0;
-    for (let i = Math.min(len - 1, period); i < len; i++) {
+    for (let i = period; i < len; i++) {
       const abs = Math.abs(out[i]);
       if (abs > maxAmp) maxAmp = abs;
     }
     if (maxAmp > 0.001) {
-      const scale = 0.9 / maxAmp;
-      for (let i = 0; i < len; i++) out[i] = Math.max(-0.95, Math.min(0.95, out[i] * scale));
+      const scale = 0.88 / maxAmp;
+      for (let i = 0; i < len; i++) {
+        const s = out[i] * scale;
+        out[i] = s > 0.95 ? 0.95 : (s < -0.95 ? -0.95 : s);
+      }
     }
 
-    if (ksBufferCache.size > 160) ksBufferCache.clear();
+    if (ksBufferCache.size >= 120) {
+      ksBufferCache.delete(ksBufferCache.keys().next().value);
+    }
     ksBufferCache.set(key, buf);
     return buf;
   }
@@ -1441,20 +1431,20 @@
     panner.pan.setValueAtTime(-0.45 + 0.9 * panNorm, now);
 
     const NATURAL_DECAY = {
-      strings: 2.4,
-      celesta: 2.2,
-      epiano: 1.9,
-      nylon_ks: 1.8,
-      acoustic_pluck: 1.8,
-      synth_lead: 1.5,
-      eguitar_dist: 1.5,
+      strings: 2.3,
+      celesta: 2.1,
+      epiano: 1.85,
+      nylon_ks: 1.4,
+      acoustic_pluck: 1.7,
+      synth_lead: 1.45,
+      eguitar_dist: 1.45,
       marimba: 0.72,
       chiptune: 0.75
     };
-    const baseDecay = NATURAL_DECAY[sound] || 1.5;
+    const baseDecay = NATURAL_DECAY[sound] || 1.45;
     const oscs = [];
-    const decayTime = sustainActive ? Math.max(baseDecay, 2.7) : baseDecay;
-    const rampTime = Math.max(0.5, decayTime - 0.15);
+    const decayTime = sustainActive && sound !== "nylon_ks" ? Math.max(baseDecay, 2.6) : baseDecay;
+    const rampTime = Math.max(0.45, decayTime - 0.12);
     let gainScale = 0.24;
     let attackTime = 0.008;
     let startCutoff = 3600;
@@ -1482,7 +1472,7 @@
       o2.stop(now + decayTime);
 
       filter.Q.setValueAtTime(2.0, now);
-      gainScale = 0.21;
+      gainScale = 0.20;
 
     } else if (sound === "strings") {
       const o1 = audioCtx.createOscillator();
@@ -1502,8 +1492,8 @@
       oscs.push(o1, o2);
       o1.start(now);
       o2.start(now);
-      o1.stop(now + decayTime + 0.25);
-      o2.stop(now + decayTime + 0.25);
+      o1.stop(now + decayTime);
+      o2.stop(now + decayTime);
 
       startCutoff = 2600;
       endCutoff = 1100;
@@ -1554,7 +1544,7 @@
       o1.frequency.setValueAtTime(freq, now);
       o2.frequency.setValueAtTime(freq * 2, now);
       subGain.gain.setValueAtTime(0.16, now);
-      subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      fadeOutToZero(subGain.gain, now + 0.30, 0.02);
 
       connectVibrato(o1);
       connectVibrato(o2);
@@ -1570,7 +1560,7 @@
 
       startCutoff = 2600;
       endCutoff = 600;
-      gainScale = 0.28;
+      gainScale = 0.27;
       attackTime = 0.006;
 
     } else if (sound === "marimba") {
@@ -1583,9 +1573,9 @@
       clickOsc.frequency.setValueAtTime(freq * 4, now);
       connectVibrato(osc);
 
-      clickGain.gain.setValueAtTime(0.0001, now);
+      clickGain.gain.setValueAtTime(0, now);
       clickGain.gain.linearRampToValueAtTime(0.18, now + 0.002);
-      clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+      fadeOutToZero(clickGain.gain, now + 0.035, 0.01);
 
       osc.connect(filter);
       clickOsc.connect(clickGain);
@@ -1593,12 +1583,12 @@
       oscs.push(osc, clickOsc);
       osc.start(now);
       clickOsc.start(now);
-      osc.stop(now + 0.75);
+      osc.stop(now + decayTime);
       clickOsc.stop(now + 0.05);
 
       startCutoff = 3200;
       endCutoff = 800;
-      gainScale = 0.30;
+      gainScale = 0.29;
       attackTime = 0.003;
 
     } else if (sound === "nylon_ks") {
@@ -1607,11 +1597,11 @@
       ksSrc.connect(filter);
       oscs.push(ksSrc);
       ksSrc.start(now);
-      ksSrc.stop(now + 2.0);
+      ksSrc.stop(now + decayTime);
 
       startCutoff = 2600;
       endCutoff = 480;
-      gainScale = 0.38;
+      gainScale = 0.36;
       attackTime = 0.003;
 
     } else if (sound === "acoustic_pluck") {
@@ -1628,7 +1618,7 @@
 
       gainPluck.gain.setValueAtTime(0, now);
       gainPluck.gain.linearRampToValueAtTime(0.24, now + 0.003);
-      gainPluck.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      fadeOutToZero(gainPluck.gain, now + 0.06, 0.02);
 
       oscBase.connect(filter);
       oscPluck.connect(gainPluck);
@@ -1637,11 +1627,11 @@
       oscBase.start(now);
       oscPluck.start(now);
       oscBase.stop(now + decayTime);
-      oscPluck.stop(now + 0.1);
+      oscPluck.stop(now + 0.09);
 
       startCutoff = 3800;
       endCutoff = 450;
-      gainScale = 0.28;
+      gainScale = 0.27;
       attackTime = 0.004;
 
     } else if (sound === "chiptune") {
@@ -1651,7 +1641,7 @@
       o1.connect(filter);
       oscs.push(o1);
       o1.start(now);
-      o1.stop(now + Math.min(decayTime, 0.85));
+      o1.stop(now + decayTime);
 
       startCutoff = 4500;
       endCutoff = 2800;
@@ -1680,7 +1670,7 @@
 
       startCutoff = 5000;
       endCutoff = 1400;
-      gainScale = 0.24;
+      gainScale = 0.23;
       attackTime = 0.003;
     }
 
@@ -1689,7 +1679,7 @@
 
     gainNode.gain.setValueAtTime(0, now);
     gainNode.gain.linearRampToValueAtTime(gainScale * gainMult, now + attackTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.001, now + rampTime);
+    fadeOutToZero(gainNode.gain, now + rampTime, Math.max(0.02, decayTime - rampTime - 0.01));
 
     filter.connect(gainNode);
     gainNode.connect(panner);
@@ -1708,7 +1698,7 @@
     return voice;
   }
 
-  function playArpNote(midiNote, time, style, durationSec) {
+  function playArpNote(midiNote, time, style, durationSec, level = 1.0) {
     const cfg = STYLE_CONFIG[style] || STYLE_CONFIG.synth80s;
     if (cfg.arpVol <= 0.01) return;
 
@@ -1717,59 +1707,61 @@
     const gain = audioCtx.createGain();
     filter.type = "lowpass";
 
-    if (style === "acoustic" || style === "country" || style === "poprock" || style === "bossa" || style === "reggae") {
+    if (style === "acoustic" || style === "poprock" || style === "bossa" || style === "reggae") {
       const bright = style === "poprock" || style === "reggae";
       const ksSrc = audioCtx.createBufferSource();
       ksSrc.buffer = getKarplusBuffer(midiNote, freq, bright);
       filter.frequency.setValueAtTime(bright ? 3200 : 2400, time);
       filter.frequency.exponentialRampToValueAtTime(620, time + durationSec);
 
-      gain.gain.setValueAtTime(0.001, time);
-      gain.gain.linearRampToValueAtTime(0.28 * cfg.arpVol, time + 0.003);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + durationSec + 0.08);
+      gain.gain.setValueAtTime(0, time);
+      gain.gain.linearRampToValueAtTime(0.26 * cfg.arpVol * level, time + 0.004);
+      fadeOutToZero(gain.gain, time + durationSec + 0.06, 0.03);
 
       ksSrc.connect(filter);
       filter.connect(gain);
       gain.connect(arpBus);
       ksSrc.start(time);
-      ksSrc.stop(time + durationSec + 0.12);
+      ksSrc.stop(time + durationSec + 0.11);
       return;
     }
 
     const osc = audioCtx.createOscillator();
-    osc.type = style === "chiptune" ? "square" : (style === "hiphop" ? "triangle" : "sawtooth");
+    osc.type = style === "chiptune" ? "square" : (style === "hiphop" || style === "xmas60s" ? "triangle" : "sawtooth");
     osc.frequency.setValueAtTime(freq, time);
 
-    filter.frequency.setValueAtTime(style === "techno" ? 2900 : 2300, time);
-    filter.frequency.exponentialRampToValueAtTime(480, time + durationSec);
-    filter.Q.setValueAtTime(style === "techno" ? 3.2 : 2.0, time);
+    filter.frequency.setValueAtTime(style === "xmas60s" ? 2900 : 2300, time);
+    filter.frequency.exponentialRampToValueAtTime(style === "xmas60s" ? 760 : 480, time + durationSec);
+    filter.Q.setValueAtTime(style === "xmas60s" ? 1.1 : 2.0, time);
 
-    gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime(0.18 * cfg.arpVol, time + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + durationSec);
+    const baseGain = style === "xmas60s" ? 0.13 : 0.17;
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(baseGain * cfg.arpVol * level, time + 0.004);
+    fadeOutToZero(gain.gain, time + durationSec, 0.015);
 
     osc.connect(filter);
     filter.connect(gain);
     gain.connect(arpBus);
 
     osc.start(time);
-    osc.stop(time + durationSec + 0.03);
+    osc.stop(time + durationSec + 0.025);
   }
 
-  function stopBackingPad() {
+  function stopBackingPad(atTime = null) {
     if (!audioCtx) return;
-    activePadVoices.forEach((voice) => releaseVoice(voice, 0.1));
+    activePadVoices.forEach((voice) => releaseVoice(voice, 0.06, atTime));
     activePadVoices = [];
   }
 
-  function playBackingPad() {
+  function playBackingPad(atTime = null, chordIdx = currentChordIdx) {
     initAudio();
-    stopBackingPad();
+    stopBackingPad(atTime);
 
     const style = document.getElementById("style-select").value;
-    const ch = CHORDS[currentChordIdx];
+    const ch = CHORDS[chordIdx];
+    if (!ch) return;
     const baseMidi = 48 + BASE_KEY_ROOT + transposeOffset;
-    const now = audioCtx.currentTime;
+    const now = atTime !== null ? atTime : audioCtx.currentTime;
 
     const padFilter = audioCtx.createBiquadFilter();
     padFilter.type = "lowpass";
@@ -1777,15 +1769,15 @@
 
     const padGain = audioCtx.createGain();
     padGain.gain.setValueAtTime(0, now);
-    padGain.gain.linearRampToValueAtTime(0.07, now + 0.25);
+    padGain.gain.linearRampToValueAtTime(0.065, now + 0.18);
 
     const padOscs = [];
     ch.arpIntervals.slice(0, 3).forEach((int) => {
       const freq = noteToFreq(baseMidi + int);
       const o1 = audioCtx.createOscillator();
       const o2 = audioCtx.createOscillator();
-      o1.type = (style === "acoustic" || style === "country" || style === "hiphop") ? "triangle" : "sawtooth";
-      o2.type = (style === "acoustic" || style === "country" || style === "hiphop") ? "sine" : "triangle";
+      o1.type = (style === "acoustic" || style === "hiphop") ? "triangle" : "sawtooth";
+      o2.type = (style === "acoustic" || style === "hiphop") ? "sine" : "triangle";
       o1.frequency.setValueAtTime(freq, now);
       o2.frequency.setValueAtTime(freq, now);
       o1.detune.setValueAtTime(-6, now);
@@ -1800,7 +1792,7 @@
 
     padFilter.connect(padGain);
     padGain.connect(padBus);
-    activePadVoices.push({ oscs: padOscs, gainNode: padGain });
+    activePadVoices.push({ oscs: padOscs, gainNode: padGain, triggerTime: now });
   }
 
   function previewChord(chord) {
@@ -1822,15 +1814,15 @@
       filter.frequency.setValueAtTime(2200, t);
       filter.frequency.exponentialRampToValueAtTime(750, t + 0.55);
 
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(0.09, t + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.085, t + 0.015);
+      fadeOutToZero(gain.gain, t + 0.63, 0.04);
 
       osc.connect(filter);
       filter.connect(gain);
       gain.connect(toneFilter);
       osc.start(t);
-      osc.stop(t + 0.7);
+      osc.stop(t + 0.69);
     });
   }
 
@@ -1842,14 +1834,14 @@
     osc.frequency.exponentialRampToValueAtTime(46, time + 0.08);
     osc.frequency.exponentialRampToValueAtTime(34, time + 0.22);
 
-    gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime(0.45 * punch, time + 0.003);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.24);
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(0.42 * punch, time + 0.004);
+    fadeOutToZero(gain.gain, time + 0.22, 0.02);
 
     osc.connect(gain);
     gain.connect(targetBus);
     osc.start(time);
-    osc.stop(time + 0.26);
+    osc.stop(time + 0.25);
   }
 
   function playSnare(time, level = 1.0, targetBus = drumBus) {
@@ -1867,16 +1859,17 @@
     bp.frequency.setValueAtTime(1950, time);
     bp.Q.setValueAtTime(0.95, time);
 
+    const nEnd = level < 0.5 ? 0.06 : 0.16;
     const nGain = audioCtx.createGain();
-    nGain.gain.setValueAtTime(0.001, time);
-    nGain.gain.linearRampToValueAtTime(0.28 * level, time + 0.003);
-    nGain.gain.exponentialRampToValueAtTime(0.001, time + (level < 0.5 ? 0.06 : 0.16));
+    nGain.gain.setValueAtTime(0, time);
+    nGain.gain.linearRampToValueAtTime(0.25 * level, time + 0.003);
+    fadeOutToZero(nGain.gain, time + nEnd, 0.015);
 
     noise.connect(hp);
     hp.connect(bp);
     bp.connect(nGain);
     nGain.connect(targetBus);
-    noise.start(time, 0, 0.18);
+    noise.start(time, Math.random() * 0.8, nEnd + 0.025);
 
     if (level >= 0.5) {
       const bodyOsc = audioCtx.createOscillator();
@@ -1884,14 +1877,14 @@
       bodyOsc.type = "triangle";
       bodyOsc.frequency.setValueAtTime(195, time);
       bodyOsc.frequency.exponentialRampToValueAtTime(95, time + 0.08);
-      bodyGain.gain.setValueAtTime(0.001, time);
-      bodyGain.gain.linearRampToValueAtTime(0.20 * level, time + 0.003); // ohne Knacks
-      bodyGain.gain.exponentialRampToValueAtTime(0.001, time + 0.09);
+      bodyGain.gain.setValueAtTime(0, time);
+      bodyGain.gain.linearRampToValueAtTime(0.18 * level, time + 0.003);
+      fadeOutToZero(bodyGain.gain, time + 0.085, 0.012);
 
       bodyOsc.connect(bodyGain);
       bodyGain.connect(targetBus);
       bodyOsc.start(time);
-      bodyOsc.stop(time + 0.1);
+      bodyOsc.stop(time + 0.105);
     }
   }
 
@@ -1908,21 +1901,21 @@
     bp.frequency.setValueAtTime(1600, time);
     bp.Q.setValueAtTime(2.5, time);
 
-    gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime(0.22 * level, time + 0.002);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.038);
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(0.21 * level, time + 0.002);
+    fadeOutToZero(gain.gain, time + 0.036, 0.01);
 
     osc.connect(bp);
     bp.connect(gain);
     gain.connect(drumBus);
     osc.start(time);
-    osc.stop(time + 0.045);
+    osc.stop(time + 0.05);
   }
 
   function playHiHat(time, isOpen = false, level = 1.0) {
     if (!sharedNoiseBuffer) return;
 
-    const decayTime = isOpen ? 0.17 : 0.04;
+    const decayTime = isOpen ? 0.16 : 0.04;
     const noise = audioCtx.createBufferSource();
     noise.buffer = sharedNoiseBuffer;
 
@@ -1931,14 +1924,51 @@
     filter.frequency.setValueAtTime(isOpen ? 5600 : 7500, time);
 
     const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime((isOpen ? 0.14 : 0.105) * level, time + 0.002);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + decayTime);
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime((isOpen ? 0.13 : 0.10) * level, time + 0.002);
+    fadeOutToZero(gain.gain, time + decayTime, 0.012);
 
     noise.connect(filter);
     filter.connect(gain);
     gain.connect(drumBus);
-    noise.start(time, 0, decayTime + 0.02);
+    noise.start(time, Math.random() * 0.8, decayTime + 0.02);
+  }
+
+  function playSleighBell(time, level = 1.0) {
+    if (!sharedNoiseBuffer) return;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = sharedNoiseBuffer;
+
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(7600, time);
+    bp.Q.setValueAtTime(1.8, time);
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(0.095 * level, time + 0.004);
+    fadeOutToZero(gain.gain, time + 0.055, 0.015);
+
+    noise.connect(bp);
+    bp.connect(gain);
+    gain.connect(drumBus);
+    noise.start(time, Math.random() * 0.8, 0.08);
+
+    if (level >= 0.7) {
+      [3136, 4698].forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, time);
+        g.gain.setValueAtTime(0, time);
+        g.gain.linearRampToValueAtTime((idx === 0 ? 0.022 : 0.015) * level, time + 0.002);
+        fadeOutToZero(g.gain, time + 0.045, 0.015);
+        osc.connect(g);
+        g.connect(drumBus);
+        osc.start(time);
+        osc.stop(time + 0.065);
+      });
+    }
   }
 
   function playTom(time, startFreq = 165, targetBus = fillBus) {
@@ -1948,14 +1978,14 @@
     osc.frequency.setValueAtTime(startFreq, time);
     osc.frequency.exponentialRampToValueAtTime(startFreq * 0.48, time + 0.14);
 
-    gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime(0.36, time + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(0.32, time + 0.005);
+    fadeOutToZero(gain.gain, time + 0.17, 0.02);
 
     osc.connect(gain);
     gain.connect(targetBus);
     osc.start(time);
-    osc.stop(time + 0.2);
+    osc.stop(time + 0.20);
   }
 
   function playCrash(time, targetBus = fillBus) {
@@ -1968,14 +1998,14 @@
     hp.frequency.setValueAtTime(3800, time);
 
     const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime(0.24, time + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 1.05);
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(0.18, time + 0.012);
+    fadeOutToZero(gain.gain, time + 0.95, 0.08);
 
     noise.connect(hp);
     hp.connect(gain);
     gain.connect(targetBus);
-    noise.start(time, 0, 1.1);
+    noise.start(time, Math.random() * 0.5, 1.05);
   }
 
   function playBass(midiNote, time, style, durationSec) {
@@ -1988,11 +2018,11 @@
     const gain = audioCtx.createGain();
     filter.type = "lowpass";
 
-    if (style === "synth80s" || style === "techno" || style === "eurodance" || style === "apresski") {
+    if (style === "synth80s" || style === "eurodance") {
       osc.type = "sawtooth";
-      filter.frequency.setValueAtTime((style === "techno" || style === "eurodance") ? 1750 : 1400, time);
+      filter.frequency.setValueAtTime(style === "eurodance" ? 1750 : 1400, time);
       filter.frequency.exponentialRampToValueAtTime(200, time + Math.min(0.18, durationSec));
-      filter.Q.setValueAtTime((style === "techno" || style === "eurodance") ? 3.5 : 2.4, time);
+      filter.Q.setValueAtTime(style === "eurodance" ? 3.2 : 2.2, time);
       osc.connect(filter);
     } else if (style === "chiptune") {
       osc.type = "square";
@@ -2004,24 +2034,24 @@
       osc.connect(filter);
     } else {
       osc.type = "triangle";
-      filter.frequency.setValueAtTime(style === "country" ? 540 : 680, time);
+      filter.frequency.setValueAtTime(style === "xmas60s" ? 860 : 680, time);
       osc.connect(filter);
     }
 
     osc.frequency.setValueAtTime(freq, time);
-    gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime((style === "hiphop" ? 0.34 : 0.22) * bandScale, time + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + durationSec);
+    const baseBass = style === "hiphop" ? 0.30 : (style === "xmas60s" ? 0.24 : 0.21);
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(baseBass * bandScale, time + 0.005);
+    fadeOutToZero(gain.gain, time + durationSec, 0.015);
 
     filter.connect(gain);
     gain.connect(mainCompressor);
 
     osc.start(time);
-    osc.stop(time + durationSec + 0.03);
+    osc.stop(time + durationSec + 0.025);
   }
 
   function buildTimeline() {
-    // Freier Modus: ein Takt in Dauerschleife mit dem angetippten Akkord (Platz 4)
     if (freeMode) {
       const filled = [];
       seq.forEach((slot, i) => {
@@ -2048,9 +2078,10 @@
       if (step === 0) {
         if (freeMode) markSlot(block.slot);
         currentChordIdx = block.chordIdx;
-        playBackingPad();
-        renderChordStrip();
+        if (!freeMode) renderChordStrip();
         renderMelodyKeys();
+        syncTrackChipUi();
+      } else if (barStep === 0) {
         syncTrackChipUi();
       }
 
@@ -2060,22 +2091,24 @@
           const dot = document.getElementById(`beat-${i}`);
           if (dot) dot.classList.toggle("active", i === beatInBar);
         }
+        if (freeMode) {
+          document.querySelectorAll("#free-seq button[data-slot]").forEach((b, i) => {
+            b.style.backgroundImage = i === block.slot ? "linear-gradient(var(--gold), var(--gold))" : "";
+            b.style.backgroundSize = ((step + 4) / totalSteps) * 100 + "% 3px";
+            b.style.backgroundPosition = "left bottom";
+            b.style.backgroundRepeat = "no-repeat";
+          });
+        }
       }
 
-      const nextIdx = (blockIdx + 1 < timeline.length) ? blockIdx + 1 : (freeMode ? 0 : INTRO_BLOCKS.length);
+      if (freeMode) return;
+
+      const nextIdx = (blockIdx + 1 < timeline.length) ? blockIdx + 1 : INTRO_BLOCKS.length;
       const nextBlock = timeline[nextIdx];
       const nextChordIdx = nextBlock ? nextBlock.chordIdx : currentChordIdx;
 
       const cards = document.querySelectorAll(".chord-card");
       const progressPct = ((step + 1) / totalSteps) * 100;
-      if (freeMode && step % 4 === 0) {   // Balken nur einmal pro Schlag neu zeichnen
-        document.querySelectorAll("#free-seq button[data-slot]").forEach((b, i) => {
-          b.style.backgroundImage = i === block.slot ? "linear-gradient(var(--gold), var(--gold))" : "";
-          b.style.backgroundSize = ((step + 4) / totalSteps) * 100 + "% 3px";
-          b.style.backgroundPosition = "left bottom";
-          b.style.backgroundRepeat = "no-repeat";
-        });
-      }
       const isAboutToSwitch = (totalSteps - step) <= 8 && nextChordIdx !== currentChordIdx;
 
       cards.forEach((card, idx) => {
@@ -2120,8 +2153,6 @@
   }
 
   function scheduleStep(block, blockIdx, step, barStep, time, barNum) {
-    const totalSteps = Math.round(block.bars * 16);
-
     if (step === 0) {
       if (Object.keys(pendingTracks).length > 0) {
         Object.assign(trackEnabled, pendingTracks);
@@ -2129,13 +2160,17 @@
         syncAudioDesignNodes(time);
         saveState();
       }
-      if (fillCrashPending) {
-        fillCrashPending = false;
-        playCrash(time, fillBus);
-      }
+      playBackingPad(time, block.chordIdx);
     }
 
-    scheduleUiSync(time, block, blockIdx, step, barStep, barNum, runId);
+    if (barStep === 0 && fillCrashPending) {
+      fillCrashPending = false;
+      playCrash(time, fillBus);
+    }
+
+    if (step === 0 || barStep % 4 === 0 || !freeMode) {
+      scheduleUiSync(time, block, blockIdx, step, barStep, barNum, runId);
+    }
 
     const style = document.getElementById("style-select").value;
     const chord = CHORDS[block.chordIdx];
@@ -2143,7 +2178,7 @@
     const bassRoot = 36 + bassRootPc;
     const bassFifth = (bassRoot + 7 <= 49) ? (bassRoot + 7) : (bassRoot - 5);
 
-    const inFillWindow = fillQueued && barStep >= 8; // zweite Hälfte jedes Taktes
+    const inFillWindow = fillQueued && barStep >= 8;
     if (inFillWindow) {
       const rem = 16 - barStep;
       if (rem === 8) { playSnare(time, 0.95, fillBus); playTom(time, 210, fillBus); }
@@ -2167,6 +2202,17 @@
         playHiHat(time, barStep === 14);
         playBass(bassRoot, time, style, 0.19);
       }
+    } else if (style === "xmas60s") {
+      if ([0, 6, 8, 10].includes(barStep)) playKick(time, 0.98);
+      if (barStep === 4 || barStep === 12) playSnare(time, 1.02);
+      if (barStep % 2 === 0) {
+        const bellLvl = (barStep === 4 || barStep === 12) ? 1.0 : (barStep % 4 === 0 ? 0.75 : 0.48);
+        playSleighBell(time, bellLvl);
+        const third = chord.arpIntervals[1] - chord.arpIntervals[0];
+        const bassIntervals = [0, 0, third, 7, 12, 7, third, 7];
+        const bassInt = bassIntervals[(barStep / 2) % bassIntervals.length];
+        playBass(bassRoot + bassInt, time, style, 0.19);
+      }
     } else if (style === "poprock") {
       if ([0, 6, 8, 14].includes(barStep)) playKick(time, 1.0);
       if (barStep === 4 || barStep === 12) playSnare(time, 1.0);
@@ -2174,18 +2220,9 @@
         playHiHat(time, barStep === 14);
         playBass((barStep === 6 || barStep === 12) ? bassFifth : bassRoot, time, style, 0.22);
       }
-    } else if (style === "techno") {
-      if (barStep % 4 === 0) playKick(time, 1.25);
-      if (barStep === 4 || barStep === 12) playSnare(time, 0.95);
-      if (barStep % 4 === 2) {
-        playHiHat(time, true, 1.0);
-        playBass(bassRoot, time, style, 0.17);
-      } else {
-        playHiHat(time, false, 0.45);
-      }
     } else if (style === "hiphop") {
-      if ([0, 3, 7, 10].includes(barStep)) playKick(time, 1.15);
-      if (barStep === 4 || barStep === 12) playSnare(time, 1.05);
+      if ([0, 3, 7, 10].includes(barStep)) playKick(time, 1.1);
+      if (barStep === 4 || barStep === 12) playSnare(time, 1.0);
       if (barStep % 2 === 0 || barStep === 15) {
         playHiHat(time, barStep === 14, barStep >= 14 ? 0.95 : 0.75);
       }
@@ -2196,38 +2233,31 @@
       if (barStep === 4 || barStep === 12) playRim(time, 0.7);
       if (barStep % 2 === 0) playHiHat(time, false, 0.45);
       if (barStep === 0 || barStep === 8) playBass(bassRoot, time, style, 0.45);
-    } else if (style === "country") {
-      if (barStep === 0 || barStep === 8) playKick(time, 0.9);
-      if (barStep === 4 || barStep === 12) playSnare(time, 0.95);
-      else if (barStep % 2 === 0) playSnare(time, 0.24);
-      if (barStep % 2 === 0) playHiHat(time, false, 0.75);
-      if (barStep === 0 || barStep === 8) playBass(bassRoot, time, style, 0.26);
-      if (barStep === 4 || barStep === 12) playBass(bassFifth, time, style, 0.26);
     } else if (style === "motown") {
       if (barStep === 0 || barStep === 8 || barStep === 10) playKick(time, 0.95);
-      if (barStep % 4 === 0) playSnare(time, 0.85);  // Snare auf jedem Schlag
+      if (barStep % 4 === 0) playSnare(time, 0.85);
       if (barStep % 2 === 0) playHiHat(time, barStep === 14, 0.7);
-      const line = { 0: 0, 3: 0, 6: 7, 8: 12, 11: 9, 14: 7 };             // synkopierte Basslinie
+      const line = { 0: 0, 3: 0, 6: 7, 8: 12, 11: 9, 14: 7 };
       if (line[barStep] !== undefined) playBass(bassRoot + line[barStep], time, style, 0.2);
     } else if (style === "polka") {
-      if (barStep % 4 === 0) {          // "Um": Bass wechselt Grundton und Quinte
+      if (barStep % 4 === 0) {
         playKick(time, 0.95);
         playBass(barStep % 8 === 0 ? bassRoot : bassFifth, time, style, 0.2);
-      } else if (barStep % 4 === 2) {   // "ta": Nachschlag
+      } else if (barStep % 4 === 2) {
         playSnare(time, 0.7);
         playHiHat(time, false, 0.7);
       }
     } else if (style === "bigband") {
       if ([0, 4, 7, 8, 12, 15].includes(barStep)) playHiHat(time, barStep % 8 === 4, 0.75);
-      if (barStep % 4 === 0) {          // Walking Bass in Vierteln
+      if (barStep % 4 === 0) {
         const third = chord.arpIntervals[1] - chord.arpIntervals[0];
         playKick(time, 0.55);
         playBass(bassRoot + [0, third, 7, 9][barStep / 4], time, style, 0.3);
       }
       if (barStep === 4 || barStep === 12) playRim(time, 0.9);
     } else if (style === "eurodance") {
-      if (barStep % 4 === 0) playKick(time, 1.25);
-      if (barStep === 4 || barStep === 12) playSnare(time, 1.05);
+      if (barStep % 4 === 0) playKick(time, 1.18);
+      if (barStep === 4 || barStep === 12) playSnare(time, 1.0);
       if (barStep % 4 === 2) {
         playHiHat(time, true, 0.95);
         playBass(bassRoot, time, style, 0.16);
@@ -2236,7 +2266,7 @@
       }
     } else if (style === "reggae") {
       if (barStep === 8) {
-        playKick(time, 1.15);
+        playKick(time, 1.1);
         playRim(time, 0.95);
       }
       if (barStep % 2 === 0) playHiHat(time, barStep === 14, 0.65);
@@ -2247,14 +2277,8 @@
       if (barStep % 2 === 0) playHiHat(time, false, 0.50);
       if (barStep === 0 || barStep === 8) playBass(bassRoot, time, style, 0.32);
       if (barStep === 6 || barStep === 14) playBass(bassFifth, time, style, 0.24);
-    } else if (style === "apresski") {
-      if (barStep % 4 === 0) playKick(time, 1.2);
-      if (barStep === 4 || barStep === 12) playSnare(time, 1.1);
-      if (barStep % 4 === 2) playHiHat(time, true, 0.95);
-      if (barStep === 0 || barStep === 8) playBass(bassRoot, time, style, 0.22);
-      if (barStep === 4 || barStep === 12) playBass(bassFifth, time, style, 0.22);
     } else if (style === "chiptune") {
-      if (barStep === 0 || barStep === 8) playKick(time, 1.1);
+      if (barStep === 0 || barStep === 8) playKick(time, 1.05);
       if (barStep === 4 || barStep === 12) playSnare(time, 0.9);
       if (barStep % 2 === 0) {
         playHiHat(time, barStep === 14, 0.75);
@@ -2262,9 +2286,18 @@
       }
     }
 
-    // Begleit-Arpeggio
+    // Begleit-Arpeggio / Piano-Chops
     const pattern = ARP_PATTERNS[style] || ARP_PATTERNS.synth80s;
-    if (style === "hiphop" || style === "bigband") {
+    if (style === "xmas60s") {
+      if (barStep % 2 === 0) {
+        const isOnBeat = (barStep % 4 === 0);
+        const tones = isOnBeat ? chord.arpIntervals.slice(0, 3) : chord.arpIntervals.slice(1, 3);
+        tones.forEach((interval) => {
+          const midiArp = 48 + BASE_KEY_ROOT + transposeOffset + interval;
+          playArpNote(midiArp, time, style, isOnBeat ? 0.18 : 0.11, isOnBeat ? 1.0 : 0.65);
+        });
+      }
+    } else if (style === "hiphop" || style === "bigband") {
       if ([0, 6, 10, 14].includes(barStep)) {
         const toneIdx = pattern[Math.floor(barStep / 4) % pattern.length];
         const midiArp = 48 + BASE_KEY_ROOT + transposeOffset + chord.arpIntervals[toneIdx];
@@ -2278,7 +2311,7 @@
         });
       }
     } else {
-      const is16thArp = (style === "techno" || style === "eurodance" || style === "chiptune");
+      const is16thArp = (style === "eurodance" || style === "chiptune");
       if (is16thArp || barStep % 2 === 0) {
         const patIdx = is16thArp ? barStep : (barStep / 2);
         const toneIdx = pattern[patIdx % pattern.length];
@@ -2290,11 +2323,18 @@
 
   function advanceTimelineStep(sixteenthSec) {
     const styleCfg = STYLE_CONFIG[document.getElementById("style-select").value] || STYLE_CONFIG.synth80s;
-    const swingPct = styleCfg.swing || 0;
-    const swingFactor = swingPct / 100;
-    const stepDuration = (globalStepInBar % 2 === 0)
-      ? sixteenthSec * (1 + swingFactor)
-      : sixteenthSec * (1 - swingFactor);
+    let stepDuration = sixteenthSec;
+    if (styleCfg.shuffle8) {
+      const f = styleCfg.shuffle8 / 100;
+      stepDuration = (Math.floor(globalStepInBar / 2) % 2 === 0)
+        ? sixteenthSec * (1 + f)
+        : sixteenthSec * (1 - f);
+    } else if (styleCfg.swing) {
+      const swingFactor = styleCfg.swing / 100;
+      stepDuration = (globalStepInBar % 2 === 0)
+        ? sixteenthSec * (1 + swingFactor)
+        : sixteenthSec * (1 - swingFactor);
+    }
 
     nextStepTime += stepDuration;
     stepInBlock++;
@@ -2314,7 +2354,7 @@
   function scheduler() {
     if (nextStepTime < audioCtx.currentTime - 0.3) nextStepTime = audioCtx.currentTime;
     const sixteenthSec = 60 / parseInt(document.getElementById("tempo").value, 10) / 4;
-    const ahead = document.hidden ? 1.5 : 0.3;  // Sekunden
+    const ahead = document.hidden ? 1.0 : 0.15;
     while (nextStepTime < audioCtx.currentTime + ahead) {
       const barNum = songBarNumber + Math.floor(stepInBlock / 16);
       scheduleStep(timeline[timelineIdx], timelineIdx, stepInBlock, globalStepInBar, nextStepTime, barNum);
@@ -2322,7 +2362,6 @@
     }
   }
 
-  // Display beim Spielen anlassen (falls der Browser das unterstützt)
   let wakeLock = null;
   async function keepScreenOn() {
     try {
@@ -2340,7 +2379,7 @@
   });
 
   function startPlayback() {
-    clearInterval(schedulerTimer); // nie zwei Taktgeber gleichzeitig
+    clearInterval(schedulerTimer);
     initAudio();
     runId++;
     timeline = buildTimeline();
@@ -2422,10 +2461,8 @@
     });
   }
 
-
   function renderMelodyKeys() {
     const plate = document.getElementById("melody-plate");
-    plate.innerHTML = "";
     const keyRoot = getTransposedKeyRoot();
     const preferFlat = FLAT_KEY_ROOTS.has(keyRoot);
     document.getElementById("lbl-key-name").textContent = `${formatNoteName(keyRoot, preferFlat)}-Dur`;
@@ -2434,23 +2471,29 @@
     const chordTonePcs = new Set(ch.arpIntervals.map((off) => ((BASE_KEY_ROOT + transposeOffset + off) % 12 + 12) % 12));
     const melodyHintPcs = new Set(ch.melodyHints.map((off) => ((BASE_KEY_ROOT + transposeOffset + off) % 12 + 12) % 12));
 
+    if (plate.children.length !== MELODY_SCALE_OFFSETS.length) {
+      plate.innerHTML = "";
+      MELODY_SCALE_OFFSETS.forEach((_, idx) => {
+        const keyEl = document.createElement("div");
+        keyEl.className = "melody-key";
+        keyEl.dataset.index = idx;
+        keyEl.innerHTML = `
+          <span class="key-shortcut">${KEYBOARD_SHORTCUTS[idx]}</span>
+          <span class="key-note"></span>
+        `;
+        plate.appendChild(keyEl);
+      });
+    }
+
     MELODY_SCALE_OFFSETS.forEach((offset, idx) => {
       const midi = 60 + BASE_KEY_ROOT + transposeOffset + offset + melodyOctaveOffset;
       const pc = ((midi % 12) + 12) % 12;
-
-      const keyEl = document.createElement("div");
-      keyEl.className = "melody-key";
-      if (pc === keyRoot) keyEl.classList.add("is-root");
-      if (chordTonePcs.has(pc)) keyEl.classList.add("is-chord-tone");
-      if (melodyHintPcs.has(pc)) keyEl.classList.add("is-melody-hint");
-
-      keyEl.dataset.index = idx;
+      const keyEl = plate.children[idx];
       keyEl.dataset.midi = midi;
-      keyEl.innerHTML = `
-        <span class="key-shortcut">${KEYBOARD_SHORTCUTS[idx]}</span>
-        <span class="key-note">${formatNoteName(pc, preferFlat)}</span>
-      `;
-      plate.appendChild(keyEl);
+      keyEl.classList.toggle("is-root", pc === keyRoot);
+      keyEl.classList.toggle("is-chord-tone", chordTonePcs.has(pc));
+      keyEl.classList.toggle("is-melody-hint", melodyHintPcs.has(pc));
+      keyEl.querySelector(".key-note").textContent = formatNoteName(pc, preferFlat);
     });
   }
 
@@ -2474,21 +2517,21 @@
 
     leadBus.gain.setTargetAtTime(melScale, now, 0.02);
     backingBus.gain.setTargetAtTime(bandScale, now, 0.02);
-    drumBus.gain.setTargetAtTime(trackEnabled.drums ? 1.15 * bandScale : 0, now, 0.02);
-    fillBus.gain.setTargetAtTime(1.15 * bandScale, now, 0.02);
+    drumBus.gain.setTargetAtTime(trackEnabled.drums ? 0.92 * bandScale : 0, now, 0.02);
+    fillBus.gain.setTargetAtTime(0.88 * bandScale, now, 0.02);
     arpBus.gain.setTargetAtTime(trackEnabled.arp ? 1.0 : 0, now, 0.02);
     padBus.gain.setTargetAtTime(trackEnabled.pad ? styleCfg.padVol * 0.85 : 0, now, 0.02);
     toneFilter.frequency.setTargetAtTime(filterSliderToHz(styleCfg.filter || 78), now, 0.03);
 
-    chorusWetGain.gain.setTargetAtTime(fxNorm * styleCfg.fx.chorus * 1.35, now, 0.03);
-    delaySendGain.gain.setTargetAtTime(fxNorm * styleCfg.fx.delay * 1.15, now, 0.03);
+    chorusWetGain.gain.setTargetAtTime(fxNorm * styleCfg.fx.chorus * 1.2, now, 0.03);
+    delaySendGain.gain.setTargetAtTime(fxNorm * styleCfg.fx.delay * 1.1, now, 0.03);
     arpDelaySendGain.gain.setTargetAtTime(trackEnabled.arp ? fxNorm * styleCfg.fx.delay * 0.55 * bandNorm : 0, now, 0.03);
     delayNode.delayTime.setTargetAtTime(getStyleFxDelaySec(styleCfg), now, 0.04);
     delayFeedback.gain.setTargetAtTime(styleCfg.fx.feedback, now, 0.03);
     delayFilter.frequency.setTargetAtTime(styleCfg.fx.delayTone, now, 0.03);
 
-    reverbSendGain.gain.setTargetAtTime(fxNorm * styleCfg.fx.reverb * 0.95, now, 0.03);
-    drumReverbSendGain.gain.setTargetAtTime(fxNorm * styleCfg.fx.reverb * 0.25, now, 0.03);
+    reverbSendGain.gain.setTargetAtTime(fxNorm * styleCfg.fx.reverb * 0.9, now, 0.03);
+    drumReverbSendGain.gain.setTargetAtTime(fxNorm * styleCfg.fx.reverb * 0.22, now, 0.03);
     reverbFilter.frequency.setTargetAtTime(styleCfg.fx.delayTone + 900, now, 0.03);
   }
 
@@ -2577,12 +2620,12 @@
   // ----- Freier Modus -----
   let freeMode = false;
   let songTranspose = 0;
-  let freeRoot = 0;     // 0 = C ... 11 = B
-  let freeType = "";    // "" = Dur, "m" = Moll, "7" = Septakkord
+  let freeRoot = 0;
+  let freeType = "";
   const CHORD_TYPES = { "": [0, 4, 7, 12], m: [0, 3, 7, 12], "7": [0, 4, 10, 7] };
 
   function makeChord(root, type) {
-    const off = root > 7 ? root - 12 : root;  // nicht zu hoch spielen
+    const off = root > 7 ? root - 12 : root;
     const tones = CHORD_TYPES[type].map((i) => off + i);
     return { nameOffset: root, suffix: type, bassPcOffset: root, arpIntervals: tones, melodyHints: tones };
   }
@@ -2593,7 +2636,6 @@
   try {
     const saved = JSON.parse(localStorage.getItem(SEQ_KEY));
     if (Array.isArray(saved) && saved.length >= 10 && saved.length <= 40) {
-      // nur gültige Einträge übernehmen
       seq = saved.map((x) => (x && CHORD_TYPES[x.type] && x.bars >= 1 && x.bars <= 4) ? x : null);
     }
   } catch (e) {}
@@ -2617,7 +2659,7 @@
   function seqChanged() {
     try { if (currentSong === "own") localStorage.setItem(SEQ_KEY, JSON.stringify(seq)); } catch (e) {}
     renderSeq();
-    if (isPlaying) {  // laufende Folge sofort anpassen
+    if (isPlaying) {
       timeline = buildTimeline();
       if (timelineIdx >= timeline.length) timelineIdx = 0;
     }
@@ -2654,7 +2696,6 @@
       return null;
     }
 
-    // Baut die Kacheln neu auf (nötig, wenn sich die Anzahl ändert)
     function build() {
       box.querySelectorAll("button[data-slot]").forEach((b) => b.remove());
       seq.forEach((_, i) => {
@@ -2665,10 +2706,10 @@
 
         btn.addEventListener("pointerdown", (e) => {
           held = false; dragged = false; x0 = e.clientX; y0 = e.clientY;
-          timer = setTimeout(() => {          // langes Drücken
+          timer = setTimeout(() => {
             held = true;
-            if (seq[i]) seq[i] = null;        // Akkord entfernen
-            else if (seq.length > 10) { seq.splice(i, 1); build(); } // Zusatz-Kachel entfernen
+            if (seq[i]) seq[i] = null;
+            else if (seq.length > 10) { seq.splice(i, 1); build(); }
             if (navigator.vibrate) navigator.vibrate(30);
             seqChanged();
           }, 550);
@@ -2740,7 +2781,6 @@
       seqChanged();
     });
 
-    // Akkordknopf auf eine Kachel ziehen (Finger und Maus) – ersetzt auch besetzte Kacheln
     grid.addEventListener("pointerdown", (e) => {
       const source = e.target.closest("button");
       if (!source) return;
@@ -2771,7 +2811,7 @@
         const tile = target && target.closest("#free-seq button[data-slot]");
         if (!tile) return;
         const i = Number(tile.dataset.slot);
-        seq[i] = { ...chord, bars: seq[i] ? seq[i].bars : 1 }; // Länge bleibt erhalten
+        seq[i] = { ...chord, bars: seq[i] ? seq[i].bars : 1 };
         seqChanged();
       };
       window.addEventListener("pointermove", move);
@@ -2787,15 +2827,14 @@
   let currentSong = "own";
   let rebuildSeq = () => {};
   let setLive = () => {};
-  let liveMode = false;  // true = Kacheln ignorieren, Akkordknöpfe spielen
+  let liveMode = false;
 
-  // Lieder: key = Tonart (Halbtöne ab C), chords = [Halbtöne über dem Grundton, Art, Takte]
   const SONGS = {
     bam: { name: "Bam!", key: 2, style: "synth80s", tempo: 108,
       chords: [[0,"",2], [9,"m",2], [2,"m",2], [7,"",2]] },
-    kinderlein: { name: "Ihr Kinderlein kommet", key: -5, style: "eurodance", tempo: 138, sound: "acoustic_pluck",
+    kinderlein: { name: "Ihr Kinderlein kommet", key: -5, style: "eurodance", tempo: 138, sound: "acoustic_pluck", octave: true,
       chords: [[0,"",2], [7,"",1], [0,"",3], [7,"",1], [0,"",1], [7,"",1], [7,"7",1], [9,"m",1], [5,"",1], [0,"",2], [7,"7",1], [0,"",1]] },
-    mcxmas: { name: "MC Xmas", key: -5, style: "poprock", tempo: 150, sound: "strings", mel: 55,
+    mcxmas: { name: "MC Xmas", key: -5, style: "xmas60s", tempo: 150, sound: "strings", mel: 55,
       chords: [[0,"",4], [5,"",2], [5,"m",2], [0,"",1], [4,"7",1], [9,"m",1], [5,"m",1], [0,"",1], [9,"7",1], [2,"m",1], [5,"m",1], [0,"",1], [9,"m",1], [5,"",1], [7,"",1]] },
     jingle: { name: "Jingle Bells", key: 0, style: "eurodance", tempo: 148, sound: "celesta",
       band: 84, mel: 28, octave: true,
@@ -2816,7 +2855,6 @@
       document.getElementById("style-select").value = song.style;
       applyStyle(song.style, true);
       document.getElementById("tempo").value = String(song.tempo);
-      // Klang, Lautstärken, Spuren und Oktave des Liedes
       if (song.sound) document.getElementById("melody-sound-select").value = song.sound;
       document.getElementById("band-vol").value = String(song.band || 75);
       document.getElementById("mel-vol").value = String(song.mel || 80);
@@ -2831,7 +2869,6 @@
       updateTempoReverb();
       stepTranspose(song.key - transposeOffset);
     } else {
-      // eigene Folge wieder aus dem Speicher holen
       seq = Array(10).fill(null);
       try {
         const saved = JSON.parse(localStorage.getItem(SEQ_KEY));
@@ -2848,16 +2885,6 @@
 
   function initSeqExtras() {
     const box = document.getElementById("free-seq");
-    const addButton = (text, column, onClick) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "icon-btn";
-      btn.textContent = text;
-      btn.style.gridColumn = column;
-      btn.addEventListener("click", () => onClick(btn));
-      box.appendChild(btn);
-    };
-    // Zweigeteilter Umschalter, steht über den Kacheln
     const switches = [["▶ Kachel-Folge", false, "1 / 3"], ["✋ Live spielen", true, "3 / -1"]].map(([text, live, column]) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -2876,7 +2903,7 @@
         x.btn.style.color = on ? "#080b15" : "";
         x.btn.setAttribute("aria-pressed", on);
       });
-      box.classList.toggle("is-live", live);   // Kacheln werden blass
+      box.classList.toggle("is-live", live);
       markSlot(-1);
       box.querySelectorAll("button[data-slot]").forEach((t) => { t.style.backgroundImage = ""; });
       if (live) setFreeChord();
@@ -2894,7 +2921,6 @@
     renderMelodyKeys();
     renderSeq();
     if (isPlaying && activePadVoices.length > 0) playBackingPad();
-    // Beschriftung passend zur Tonart, gewählten Akkord hervorheben
     const flat = FLAT_KEY_ROOTS.has(getTransposedKeyRoot());
     document.querySelectorAll("#free-grid button").forEach((btn) => {
       const root = Number(btn.dataset.root);
@@ -2910,7 +2936,7 @@
     if (free) {
       songTranspose = transposeOffset;
       freeMode = true;
-      BASE_KEY_ROOT = 0;       // Melodie-Tasten in C-Dur, mit Key +/- verschiebbar
+      BASE_KEY_ROOT = 0;
       let savedKey = 0;
       try { savedKey = Number(localStorage.getItem("omnica_xmas_free_key")) || 0; } catch (e) {}
       stepTranspose(savedKey - transposeOffset);
@@ -2936,9 +2962,8 @@
 
     const grid = document.createElement("div");
     grid.id = "free-grid";
-    // [Halbtöne über dem Grundton, Akkordart], Tasten 1 bis 9 und 0 (Beispiel in C-Dur)
-    const chords = [[0,""], [2,"m"], [4,"m"], [5,""], [7,""],      // C  Dm Em F  G
-                    [9,"m"], [7,"7"], [2,"7"], [4,"7"], [10,""]];  // Am G7 D7 E7 Bb
+    const chords = [[0,""], [2,"m"], [4,"m"], [5,""], [7,""],
+                    [9,"m"], [7,"7"], [2,"7"], [4,"7"], [10,""]];
     chords.forEach(([root, type], i) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -2981,12 +3006,11 @@
   function stepTranspose(delta) {
     transposeOffset = Math.max(-6, Math.min(6, transposeOffset + delta));
     document.getElementById("lbl-transpose").textContent = (transposeOffset > 0 ? "+" : "") + transposeOffset;
-    renderChordStrip();
+    if (!freeMode) renderChordStrip();
     renderMelodyKeys();
-    const activeBlock = (isPlaying && timeline[timelineIdx]) ? timeline[timelineIdx] : LOOP_BLOCKS[0];
     if (audioCtx && activePadVoices.length > 0) playBackingPad();
     if (freeMode) { try { localStorage.setItem("omnica_xmas_free_key", transposeOffset); } catch (e) {} }
-    if (freeMode) setFreeChord(); // gewählter Akkord bleibt, nur die Tasten wandern
+    if (freeMode) setFreeChord();
     saveState();
   }
 
@@ -3168,7 +3192,6 @@
 
   initFreeMode();
   loadState();
-  // Immer gleich starten: 80s Synth-Pop, nur Bass an
   document.getElementById("style-select").value = "synth80s";
   Object.assign(trackEnabled, { drums: false, bass: true, arp: false, pad: false });
   applyStyle("synth80s", true);
@@ -3193,7 +3216,7 @@
 </style>
 <script>
 (function () {
-  let STRIPS = 10;                 // Anzahl der "Saiten"
+  let STRIPS = 10;
   const container = document.querySelector(".melody-container");
   const plate = document.createElement("div");
   plate.id = "strum-plate";
@@ -3206,13 +3229,11 @@
   toggle.textContent = "🎸 Strum";
   container.querySelector(".melody-header").appendChild(toggle);
 
-  const voices = new Map();          // pro Saite höchstens ein Ton
+  const voices = new Map();
 
-  // Töne des aktuellen Akkords, von tief nach hoch über mehrere Oktaven
   function strumNotes() {
     const base = 48 + BASE_KEY_ROOT + transposeOffset + melodyOctaveOffset;
     const chordNow = CHORDS[currentChordIdx];
-    // Septakkorde brauchen alle 4 Töne, Dur und Moll nur 3
     const tones = chordNow.arpIntervals.slice(0, chordNow.suffix === "7" ? 4 : 3).sort((a, b) => a - b);
     return Array.from({ length: STRIPS }, (_, i) => base + tones[i % tones.length] + 12 * Math.floor(i / tones.length));
   }
@@ -3224,7 +3245,6 @@
   }
   function buildStrips() {
     plate.innerHTML = "";
-    // Breite je Instrument, mittig ausgerichtet
     for (let i = 0; i < STRIPS; i++) {
       const el = document.createElement("div");
       el.className = "strum-strip";
@@ -3240,11 +3260,7 @@
     const d = 0.005 + delay;
     const t = audioCtx.currentTime + d;
     const old = voices.get(i);
-    if (old) {                       // alten Ton derselben Saite weich beenden
-      holdParam(old.gainNode.gain, t);
-      old.gainNode.gain.setTargetAtTime(0, t, 0.015);
-      old.oscs.forEach((osc) => { try { osc.stop(t + 0.12); } catch (e) {} });
-    }
+    if (old) releaseVoice(old, 0.015, t);
     const midi = strumNotes()[i];
     const voice = playMelodyNote(midi, i, d, 0.72);
     voices.set(i, voice);
@@ -3256,17 +3272,15 @@
     }, delay * 1000);
   }
 
-  // Wischen mit Finger oder Maus
   let last = null;
   function swipe(e) {
-    // Gemessen wird nur der Bereich der Saiten: -1 = links daneben, STRIPS = rechts daneben
     const left = plate.firstElementChild.getBoundingClientRect().left;
     const right = plate.lastElementChild.getBoundingClientRect().right;
     const i = Math.max(-1, Math.min(STRIPS, Math.floor((e.clientX - left) / (right - left) * STRIPS)));
     if (i === last) return;
     if (last === null) {
       if (i >= 0 && i < STRIPS) pluck(i, 0);
-    } else {                         // alle überquerten Saiten anschlagen
+    } else {
       const dir = i > last ? 1 : -1;
       for (let n = last + dir, k = 0; n !== i + dir; n += dir) {
         if (n >= 0 && n < STRIPS) pluck(n, k++ * 0.012);
@@ -3285,7 +3299,6 @@
     render();
   });
 
-  // Pfeil runter = tief nach hoch, Pfeil hoch = hoch nach tief
   window.addEventListener("keydown", (e) => {
     if (e.code !== "ArrowDown" && e.code !== "ArrowUp") return;
     if (["SELECT", "INPUT"].includes(document.activeElement.tagName)) return;
@@ -3294,7 +3307,6 @@
     for (let k = 0; k < STRIPS; k++) pluck(e.code === "ArrowDown" ? k : STRIPS - 1 - k, k * 0.028);
   });
 
-  // Bei gestopptem Song: Akkord durch Antippen wählen & vorhören
   document.getElementById("chord-strip").addEventListener("pointerdown", (e) => {
     const card = e.target.closest(".chord-card");
     if (!card || isPlaying) return;
@@ -3304,12 +3316,11 @@
     previewChord(CHORDS[currentChordIdx]);
   });
 
-  // Saiten-Beschriftung bei Akkord- oder Tonart-Wechsel mitziehen
   const originalRenderKeys = renderMelodyKeys;
   renderMelodyKeys = function () { originalRenderKeys(); render(); };
   render();
-  toggle.click(); // beim Start direkt im Strum-Modus
-  setMode(true);   // die App besteht nur noch aus dem freien Modus
+  toggle.click();
+  setMode(true);
   selectSong("bam");
 })();
 </script>
